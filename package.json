@@ -1,0 +1,55 @@
+{
+  "name": "bb-plugin-agy-snow",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/exebyt3/bb-plugin-agy-snow.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test snow.test.ts",
+    "build": "bb plugin build"
+  },
+  "keywords": [
+    "bb-plugin",
+    "winter",
+    "frost",
+    "composer",
+    "input-box",
+    "snowfall",
+    "bezel",
+    "decoration"
+  ],
+  "engines": {
+    "bb": ">=0.51",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "Agy Snow",
+    "description": "Add falling snow, a curved snowbank, corner frost crystals, and a double-bezel frame to every prompt box.",
+    "branding": {
+      "icon": "./assets/snowflake.svg"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/preview.png"
+    ]
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.7.0"
+  }
+}
