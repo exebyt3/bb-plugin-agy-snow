@@ -357,7 +357,7 @@ function ComposerSnowPortal({
   // Align snowBaseY flush with the outer top bezel edge while letting the canvas
   // overlap downward by SNOW_CORNER_OVERLAP_PX so the snowbank follows the curved corners.
   const bezelTopOffset = state.antigravityBox ? BEZEL_OUTER_PX : 0;
-  const snowBottom = `calc(100% + ${bezelTopOffset - SNOW_CORNER_OVERLAP_PX}px)`;
+  const snowBottom = `calc(100% + ${(state.antigravityBox ? bezelTopOffset - 2 : 0) - SNOW_CORNER_OVERLAP_PX}px)`;
 
   return createPortal(
     <>
