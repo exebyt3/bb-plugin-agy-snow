@@ -207,9 +207,13 @@ function ComposerSnowPortal({
     let snowWidth = boxWidth + bezelOutset * 2;
     let boxHeight = Math.max(target.clientHeight, 44);
 
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+
     const paintFrost = () => {
       const fw = Math.max(boxWidth - 3, 1);
       const fh = Math.max(boxHeight - 3, 1);
+      // Re-apply DPR transform every paint: iOS WebKit resets 2D context state when reclaiming GPU buffers in background.
+      frostCtx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
       if (!configRef.current.state.cornerFrost) {
         frostCtx.clearRect(0, 0, fw, fh);
         return;
@@ -219,6 +223,7 @@ function ComposerSnowPortal({
 
     const paintSnow = () => {
       if (!snowbankRef.current) return;
+      snowCtx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
       drawSnowflakes(snowCtx, flakesRef.current, snowWidth, snowHeight, configRef.current.isDark);
       drawSnowbank(snowCtx, snowbankRef.current, configRef.current.isDark);
     };
@@ -236,6 +241,7 @@ function ComposerSnowPortal({
       const outerCornerRadius = innerRadiusPx + bezelOutset;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      currentDpr = dpr;
       const nextBoxWidth = Math.max(target.clientWidth, 120);
       const nextSnowWidth = nextBoxWidth + bezelOutset * 2;
       const nextBoxHeight = Math.max(target.clientHeight, 44);
@@ -338,16 +344,24 @@ function ComposerSnowPortal({
           frameId = 0;
         }
       } else {
+        syncGeometry(true);
         startLoop();
       }
     };
 
+    const onPageShow = () => {
+      syncGeometry(true);
+      startLoop();
+    };
+
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pageshow", onPageShow);
     startLoop();
 
     return () => {
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pageshow", onPageShow);
       if (frameId !== 0) {
         window.cancelAnimationFrame(frameId);
       }
