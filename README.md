@@ -2,7 +2,7 @@
 
 ![Agy Snow preview](./screenshots/preview.png)
 
-Winter snowfall, curved snowbank, corner frost crystals, and an optional double-bezel frame for every BB prompt box.
+A nearly 1:1 recreation of Antigravity's winter prompt box for BB — falling snow, a curved snowbank, corner frost crystals, and the double-bezel frame.
 
 - Crisp falling snow above every `[data-composer-box]` (76 px strip with soft top fade, paused when tab is hidden, respects `prefers-reduced-motion`).
 - Bumpy white snowbank hugging the top rounded corners of the input box (or outer bezel) with live snow accumulation.
@@ -19,6 +19,16 @@ Configured in **Settings → Plugins → Agy Snow** or via `bb plugin config agy
 - `wind`: `true` *(default)* | `false`
 
 ## Install
+
+From the BB community marketplace or directly from GitHub:
+
+```bash
+bb plugin install agy-snow@bb-community
+# or
+bb plugin install https://github.com/exebyt3/bb-plugin-agy-snow
+```
+
+From a local checkout:
 
 ```bash
 npm install
