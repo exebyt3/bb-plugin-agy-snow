@@ -14,6 +14,7 @@ export interface Snowflake {
 
 export interface SnowbankGeometry {
   thickness: Float32Array;
+  baseThickness: Float32Array;
   baseArcY: Float32Array;
   startX: number;
   endX: number;
@@ -29,6 +30,8 @@ export const COMPOSER_SNOW_COUNTS: Record<SnowfallLevel, number> = {
 const MAX_DELTA_SECONDS = 0.05;
 const WRAP_MARGIN_PX = 6;
 const MAX_SNOWBANK_HEIGHT_PX = 15;
+const MAX_EXTRA_DEPOSIT_PX = 2.8;
+const SNOW_SETTLE_RATE = 0.08;
 
 function pickDepth(roll: number): 0 | 1 | 2 {
   if (roll < 0.5) return 0;
@@ -186,23 +189,22 @@ export function buildSnowbankGeometry(
     thickness[x] = Math.max(0, (cVal + fVal + micro) * edgeEnv);
   }
 
-  return { thickness, baseArcY, startX, endX };
+  return { thickness, baseThickness: new Float32Array(thickness), baseArcY, startX, endX };
 }
 
-export function depositSnow(geometry: SnowbankGeometry, x: number, amount = 0.08): void {
-  const { thickness, startX, endX } = geometry;
+export function depositSnow(geometry: SnowbankGeometry, x: number, amount = 0.14): void {
+  const { thickness, baseThickness, startX, endX } = geometry;
   const center = Math.round(x);
   if (center < startX + 8 || center > endX - 8) return;
 
-  const spread = 6;
+  const spread = 5;
   for (let dx = -spread; dx <= spread; dx += 1) {
     const idx = center + dx;
     if (idx <= startX + 4 || idx >= endX - 4) continue;
     const weight = Math.cos((dx / (spread + 1)) * (Math.PI / 2));
-    const next = thickness[idx] + amount * weight;
-    if (next <= MAX_SNOWBANK_HEIGHT_PX) {
-      thickness[idx] = next;
-    }
+    // Cap relative to each column's organic base profile so accumulation never flattens into a straight ceiling.
+    const cap = baseThickness[idx] + MAX_EXTRA_DEPOSIT_PX;
+    thickness[idx] = Math.min(cap, thickness[idx] + amount * weight);
   }
 }
 
@@ -219,6 +221,10 @@ export function stepSnowflakes(
   const breeze = options.wind ? 4 + Math.sin(elapsedSeconds * 0.28) * 4 : 0;
   const { snowbank } = options;
   const len = snowbank.thickness.length;
+  const settle = Math.min(1, SNOW_SETTLE_RATE * dt);
+  for (let x = snowbank.startX; x <= snowbank.endX; x += 1) {
+    snowbank.thickness[x] += (snowbank.baseThickness[x] - snowbank.thickness[x]) * settle;
+  }
 
   for (let i = 0; i < flakes.length; i += 1) {
     const flake = flakes[i];
