@@ -7,6 +7,7 @@ export const snowfallSchema = z.enum(SNOWFALL_LEVELS);
 
 export interface AgySnowState {
   snowfall: SnowfallLevel;
+  snowbank: boolean;
   cornerFrost: boolean;
   wind: boolean;
   antigravityBox: boolean;
@@ -14,6 +15,7 @@ export interface AgySnowState {
 
 export const DEFAULT_AGY_SNOW_STATE: AgySnowState = {
   snowfall: "cozy",
+  snowbank: true,
   cornerFrost: true,
   wind: true,
   antigravityBox: true,
@@ -26,6 +28,7 @@ export function parseAgySnowState(raw: Record<string, unknown> | undefined): Agy
   const snowfall = snowfallSchema.safeParse(raw.snowfall);
   return {
     snowfall: snowfall.success ? snowfall.data : DEFAULT_AGY_SNOW_STATE.snowfall,
+    snowbank: typeof raw.snowbank === "boolean" ? raw.snowbank : DEFAULT_AGY_SNOW_STATE.snowbank,
     cornerFrost:
       typeof raw.cornerFrost === "boolean" ? raw.cornerFrost : DEFAULT_AGY_SNOW_STATE.cornerFrost,
     wind: typeof raw.wind === "boolean" ? raw.wind : DEFAULT_AGY_SNOW_STATE.wind,

@@ -15,7 +15,8 @@ Configured in **Settings → Plugins → Agy Snow** or via `bb plugin config agy
 
 - `snowfall`: `off` | `gentle` | `cozy` *(default)* | `blizzard`
 - `antigravityBox`: `true` *(default)* | `false`
-- `cornerFrost`: `true` *(default)* | `false`
+- `snowbank`: `true` *(default)* | `false` (works even when `snowfall` is `off`)
+- `cornerFrost`: `true` *(default)* | `false` (works even when `snowfall` is `off`)
 - `wind`: `true` *(default)* | `false`
 
 ## Install

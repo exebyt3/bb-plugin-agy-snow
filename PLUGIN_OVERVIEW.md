@@ -13,7 +13,8 @@ Configure every part live in **Settings -> Plugins -> Agy Snow** or via `bb plug
 
 - `snowfall`: `off`, `gentle`, `cozy` (default), or `blizzard`
 - `antigravityBox`: toggle the rounded double-bezel prompt frame independently of snowfall
-- `cornerFrost`: toggle the crystalline corner frost overlay
+- `snowbank`: toggle the curved top snowbank independently of snowfall
+- `cornerFrost`: toggle the crystalline corner frost overlay independently of snowfall
 - `wind`: toggle gentle horizontal breeze drift
 
 ## How it works

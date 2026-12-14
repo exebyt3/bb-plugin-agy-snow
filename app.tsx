@@ -222,10 +222,16 @@ function ComposerSnowPortal({
     };
 
     const paintSnow = () => {
-      if (!snowbankRef.current) return;
       snowCtx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
-      drawSnowflakes(snowCtx, flakesRef.current, snowWidth, snowHeight, configRef.current.isDark);
-      drawSnowbank(snowCtx, snowbankRef.current, configRef.current.isDark);
+      const { state: currentState, isDark: dark } = configRef.current;
+      if (currentState.snowfall !== "off") {
+        drawSnowflakes(snowCtx, flakesRef.current, snowWidth, snowHeight, dark);
+      } else {
+        snowCtx.clearRect(0, 0, snowWidth, snowHeight);
+      }
+      if (currentState.snowbank && snowbankRef.current) {
+        drawSnowbank(snowCtx, snowbankRef.current, dark);
+      }
     };
 
     const syncGeometry = (forcePaint = false) => {
@@ -301,7 +307,7 @@ function ComposerSnowPortal({
     const resizeObserver = new ResizeObserver(() => syncGeometry(false));
     resizeObserver.observe(target);
 
-    if (reducedMotion) {
+    if (reducedMotion || state.snowfall === "off") {
       return () => {
         resizeObserver.disconnect();
       };
@@ -324,6 +330,7 @@ function ComposerSnowPortal({
         wind: currentState.wind,
         speedScale: speedScaleFor(currentState.snowfall),
         snowbank: snowbankRef.current,
+        hasSnowbank: currentState.snowbank,
       });
       paintSnow();
 
@@ -366,7 +373,7 @@ function ComposerSnowPortal({
         window.cancelAnimationFrame(frameId);
       }
     };
-  }, [target, state.snowfall, state.cornerFrost, state.antigravityBox, isDark]);
+  }, [target, state.snowfall, state.snowbank, state.cornerFrost, state.antigravityBox, isDark]);
 
   // Align snowBaseY flush with the outer top bezel edge while letting the canvas
   // overlap downward by SNOW_CORNER_OVERLAP_PX so the snowbank follows the curved corners.
@@ -408,13 +415,13 @@ function ComposerSnowPortal({
 function AgySnowOverlay() {
   const state = useAgySnowState();
   const isDark = useIsDarkTheme();
-  const showSnow = state.snowfall !== "off";
-  const composerBoxes = useComposerBoxes(showSnow);
+  const needsPortal = state.snowfall !== "off" || state.snowbank || state.cornerFrost;
+  const composerBoxes = useComposerBoxes(needsPortal);
 
   return (
     <>
       {state.antigravityBox && <style>{ANTIGRAVITY_BOX_CSS}</style>}
-      {showSnow &&
+      {needsPortal &&
         composerBoxes.map((box) => (
           <ComposerSnowPortal key={getElementKey(box)} target={box} state={state} isDark={isDark} />
         ))}

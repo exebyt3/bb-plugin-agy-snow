@@ -25,6 +25,11 @@ export default async function plugin(bb: BbPluginApi) {
       label: "Antigravity input box style",
       default: DEFAULT_AGY_SNOW_STATE.antigravityBox,
     },
+    snowbank: {
+      type: "boolean",
+      label: "Curved snowbank",
+      default: DEFAULT_AGY_SNOW_STATE.snowbank,
+    },
     cornerFrost: {
       type: "boolean",
       label: "Corner frost crystals",

@@ -6,14 +6,22 @@ import { buildSnowbankGeometry, depositSnow, resizeFlakePool, stepSnowflakes } f
 test("parseAgySnowState falls back to defaults on invalid input", () => {
   assert.deepEqual(parseAgySnowState(undefined), {
     snowfall: "cozy",
+    snowbank: true,
     cornerFrost: true,
     wind: true,
     antigravityBox: true,
   });
   assert.deepEqual(
-    parseAgySnowState({ snowfall: "hail", cornerFrost: false, wind: "yes", antigravityBox: false }),
+    parseAgySnowState({
+      snowfall: "hail",
+      snowbank: false,
+      cornerFrost: false,
+      wind: "yes",
+      antigravityBox: false,
+    }),
     {
       snowfall: "cozy",
+      snowbank: false,
       cornerFrost: false,
       wind: true,
       antigravityBox: false,
@@ -58,4 +66,25 @@ test("stepSnowflakes lands flakes on curved snowbank and respawns them above", (
 
   stepSnowflakes(flakes, 0.04, 1.0, 400, 90, { wind: true, speedScale: 1, snowbank: geom }, fixedRand);
   assert.ok(flakes[0].y < 0);
+});
+
+test("stepSnowflakes passes snowbank crest and skips deposit when hasSnowbank is false", () => {
+  const fixedRand = () => 0.5;
+  const geom = buildSnowbankGeometry(400, 76, 29);
+  const initialThickness = geom.thickness[200];
+  const flakes = resizeFlakePool([], 1, 400, 76, fixedRand);
+  flakes[0].x = 200;
+  flakes[0].y = 73;
+
+  stepSnowflakes(
+    flakes,
+    0.04,
+    1.0,
+    400,
+    90,
+    { wind: false, speedScale: 1, snowbank: geom, hasSnowbank: false },
+    fixedRand,
+  );
+  assert.ok(flakes[0].y > 73 && flakes[0].y < 77, "flake should continue down to box top edge");
+  assert.equal(geom.thickness[200], initialThickness);
 });

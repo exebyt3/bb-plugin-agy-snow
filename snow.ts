@@ -214,16 +214,19 @@ export function stepSnowflakes(
   elapsedSeconds: number,
   width: number,
   height: number,
-  options: { wind: boolean; speedScale: number; snowbank: SnowbankGeometry },
+  options: { wind: boolean; speedScale: number; snowbank: SnowbankGeometry; hasSnowbank?: boolean },
   rand: () => number = Math.random,
 ): void {
   const dt = Math.min(Math.max(dtSeconds, 0), MAX_DELTA_SECONDS);
   const breeze = options.wind ? 4 + Math.sin(elapsedSeconds * 0.28) * 4 : 0;
   const { snowbank } = options;
+  const hasSnowbank = options.hasSnowbank ?? true;
   const len = snowbank.thickness.length;
-  const settle = Math.min(1, SNOW_SETTLE_RATE * dt);
-  for (let x = snowbank.startX; x <= snowbank.endX; x += 1) {
-    snowbank.thickness[x] += (snowbank.baseThickness[x] - snowbank.thickness[x]) * settle;
+  if (hasSnowbank) {
+    const settle = Math.min(1, SNOW_SETTLE_RATE * dt);
+    for (let x = snowbank.startX; x <= snowbank.endX; x += 1) {
+      snowbank.thickness[x] += (snowbank.baseThickness[x] - snowbank.thickness[x]) * settle;
+    }
   }
 
   for (let i = 0; i < flakes.length; i += 1) {
@@ -235,9 +238,13 @@ export function stepSnowflakes(
     flake.x += (sway + breeze * windFactor) * dt;
 
     const col = Math.max(0, Math.min(len - 1, Math.round(flake.x)));
-    const surfaceY = snowbank.baseArcY[col] - snowbank.thickness[col] + 1;
+    const surfaceY = hasSnowbank
+      ? snowbank.baseArcY[col] - snowbank.thickness[col] + 1
+      : snowbank.baseArcY[col] + 1;
     if (flake.y >= surfaceY || flake.y >= height) {
-      depositSnow(snowbank, flake.x, 0.08);
+      if (hasSnowbank) {
+        depositSnow(snowbank, flake.x, 0.08);
+      }
       flakes[i] = createSnowflake(width, height, false, rand);
       continue;
     }
