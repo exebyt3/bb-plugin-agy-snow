@@ -1,6 +1,6 @@
 ## What you get
 
-Every thread and new-thread prompt box gets a winter canvas overlay and an optional double-bezel frame without touching message layout or intercepting clicks:
+Recreates Antigravity's winter prompt box nearly 1:1 across every thread and new-thread composer without shifting message layout or intercepting clicks:
 
 - **Falling snow above the prompt box**: pinpoint snowflakes drift down across a 76 px band above the composer, fade in softly at the top, and land directly on the snowbank.
 - **Curved snowbank with live accumulation**: an opaque, uneven snow ridge hugs the top edge and follows the rounded corners of the prompt box or outer bezel.

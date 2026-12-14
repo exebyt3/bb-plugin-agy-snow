@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-agy-snow",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "repository": {
     "type": "git",
@@ -27,7 +27,7 @@
   },
   "bb": {
     "name": "Agy Snow",
-    "description": "Add falling snow, a curved snowbank, corner frost crystals, and a double-bezel frame to every prompt box.",
+    "description": "Bring Antigravity's winter prompt box to BB nearly 1:1 with falling snow, a curved snowbank, corner frost, and a double-bezel frame.",
     "branding": {
       "icon": "./assets/snowflake.svg"
     },
