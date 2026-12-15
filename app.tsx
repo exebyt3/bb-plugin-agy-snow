@@ -22,10 +22,21 @@ import {
 const COMPOSER_SNOW_AIR_HEIGHT_PX = 76;
 const SNOW_CORNER_OVERLAP_PX = 14;
 const COMPOSER_SNOW_HEIGHT_PX = COMPOSER_SNOW_AIR_HEIGHT_PX + SNOW_CORNER_OVERLAP_PX;
+const SNOWBANK_CLEARANCE_PX = 18;
 const BEZEL_OUTER_PX = 7;
 const COMPOSER_SELECTOR = "[data-composer-box]";
 const elementKeys = new WeakMap<HTMLElement, number>();
 let nextElementKey = 1;
+
+// BB overlaps the edit header with the composer. Keep its controls above the decoration.
+const editorSpacingCss = (clearance: number) => `
+[data-inline-message-editor-frame="cap"]:has([data-composer-box]) > :first-child {
+  padding-bottom: calc(0.75rem + ${clearance}px);
+}
+[data-inline-message-editor-frame="embedded"]:has([data-composer-box]) > :first-child {
+  padding-bottom: ${clearance}px;
+}
+`;
 
 const ANTIGRAVITY_BOX_CSS = `
 [data-composer-box] {
@@ -417,9 +428,12 @@ function AgySnowOverlay() {
   const isDark = useIsDarkTheme();
   const needsPortal = state.snowfall !== "off" || state.snowbank || state.cornerFrost;
   const composerBoxes = useComposerBoxes(needsPortal);
+  const editClearance =
+    (state.snowbank ? SNOWBANK_CLEARANCE_PX : 0) + (state.antigravityBox ? BEZEL_OUTER_PX : 0);
 
   return (
     <>
+      {editClearance > 0 && <style>{editorSpacingCss(editClearance)}</style>}
       {state.antigravityBox && <style>{ANTIGRAVITY_BOX_CSS}</style>}
       {needsPortal &&
         composerBoxes.map((box) => (
